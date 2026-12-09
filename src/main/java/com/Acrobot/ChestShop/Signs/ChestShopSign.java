@@ -9,6 +9,10 @@ import java.util.UUID;
 import java.util.logging.Level;
 import java.util.regex.Pattern;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.ComponentIteratorType;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
@@ -226,7 +230,8 @@ public class ChestShopSign {
         if (i == ITEM_LINE) {
             return true;
         }
-        if (lineComponent.hasStyling() || !lineComponent.children().isEmpty()) {
+        boolean validComponents = i == PRICE_LINE ? isPriceText(lineComponent) : !lineComponent.hasStyling() && lineComponent.children().isEmpty();
+        if (!validComponents) {
             return false;
         }
         String line = PlainTextComponentSerializer.plainText().serialize(lineComponent);
@@ -235,6 +240,24 @@ public class ChestShopSign {
         }
         if (i == PRICE_LINE && line.indexOf(':') != line.lastIndexOf(':')) {
             return false;
+        }
+        return true;
+    }
+
+    private static boolean isPriceText(Component line) {
+        for (Component part : line.iterable(ComponentIteratorType.DEPTH_FIRST)) {
+            if (!(part instanceof TextComponent)) {
+                return false;
+            }
+            Style style = part.style();
+            ClickEvent clickEvent = style.clickEvent();
+            // Automatic URL detection can turn a decimal such as 0.18 into a link.
+            if (clickEvent != null && clickEvent.action() == ClickEvent.Action.OPEN_URL) {
+                style = style.clickEvent(null);
+            }
+            if (!Style.empty().equals(style)) {
+                return false;
+            }
         }
         return true;
     }

@@ -82,7 +82,10 @@ public class SignCreate implements Listener {
         LegacyComponentSerializer serializer = LegacyComponentSerializer.legacyAmpersand();
         String[] serializedLines = new String[line.size()];
         for (int i = 0; i < line.size(); i++) {
-            serializedLines[i] = serializer.serializeOr(line.get(i), "");
+            Component signLine = line.get(i);
+            serializedLines[i] = i == ChestShopSign.PRICE_LINE
+                    ? PlainTextComponentSerializer.plainText().serialize(signLine)
+                    : serializer.serializeOr(signLine, "");
         }
         PreShopCreationEvent preEvent = new PreShopCreationEvent(event.getPlayer(), (Sign) signBlock.getState(), serializedLines, itemStack);
         if (oldData != null) {
